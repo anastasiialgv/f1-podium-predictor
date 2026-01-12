@@ -52,7 +52,7 @@ def list_races(df):
 
 
 if __name__ == "__main__":
-    df = pd.read_csv('f1_prediction_dataset_clean.csv')
+    df = pd.read_csv('datasets/f1_prediction_dataset_clean.csv')
     races = list_races(df)
     
     print("\nEnter race number (or 'q' to quit):")

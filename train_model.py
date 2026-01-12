@@ -1,3 +1,16 @@
+"""
+Train F1 Race Predictor
+-----------------------
+Trains a Gradient Boosting model to predict race finishing positions.
+
+Key decisions:
+- Splits by RACE (not randomly) to avoid data leakage
+- Uses chronological split (train on past, test on recent races)
+- Excludes post-race data (points, status) to prevent cheating
+
+Output: Trained model saved to f1_race_predictor.pkl
+"""
+
 import pandas as pd
 import numpy as np
 from sklearn.ensemble import GradientBoostingRegressor
@@ -6,7 +19,7 @@ from sklearn.metrics import mean_absolute_error
 import joblib
 
 # 1. Load Data
-df = pd.read_csv('f1_prediction_dataset_clean.csv')
+df = pd.read_csv('datasets/f1_prediction_dataset_clean.csv')
 
 # 2. Define Features (Same as before)
 exclude_cols = ['Driver', 'Team', 'Year', 'Event', 'RacePosition', 'DriverNumber']

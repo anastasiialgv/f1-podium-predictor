@@ -1,0 +1,96 @@
+F1 Prediction Dataset - Column Descriptions
+==================================================
+
+Driver
+  Three-letter driver abbreviation (e.g., VER, HAM, NOR)
+
+Team
+  Constructor/team name (e.g., Red Bull Racing, Mercedes)
+
+Year
+  Season year
+
+Event
+  Grand Prix name (e.g., Monaco Grand Prix)
+
+RacePosition
+  Final race finishing position (TARGET VARIABLE)
+
+GridPosition
+  Starting position on the grid (1-20, may differ from quali due to penalties)
+
+QualiPosition
+  Final qualifying position (1-20)
+
+Q1_seconds
+  Q1 lap time in seconds (all drivers participate)
+
+FP1_BestLap
+  Best lap time in Free Practice 1 (seconds)
+
+FP1_AvgLap
+  Average lap time in Free Practice 1 (seconds)
+
+FP1_Laps
+  Number of laps completed in FP1
+
+FP2_BestLap
+  Best lap time in Free Practice 2 (seconds)
+
+FP2_AvgLap
+  Average lap time in Free Practice 2 (seconds)
+
+FP2_Laps
+  Number of laps completed in FP2
+
+FP3_BestLap
+  Best lap time in Free Practice 3 (seconds)
+
+FP3_AvgLap
+  Average lap time in Free Practice 3 (seconds)
+
+FP3_Laps
+  Number of laps completed in FP3
+
+DriverAvgPosition_Last5
+  Driver average finish position in last 5 races
+
+DriverAvgQuali_Last5
+  Driver average qualifying position in last 5 races
+
+TeamAvgPosition_Last5
+  Team average finish position in last 5 races
+
+DriverWins_Season
+  Number of wins by driver in current season
+
+DriverPodiums_Season
+  Number of podiums (top 3) by driver in current season
+
+QualiToGridDiff
+  Grid position minus quali position (positive = penalty applied)
+
+FP_BestLap
+  Best lap time across all practice sessions (seconds)
+
+FP_BestLap_Relative
+  Gap to fastest practice lap (seconds, 0 = fastest)
+
+Quali_Relative
+  Gap to pole position in qualifying (seconds, 0 = pole)
+
+MadeQ2
+  Flag: 1 if driver advanced to Q2, 0 if eliminated in Q1
+
+MadeQ3
+  Flag: 1 if driver advanced to Q3, 0 if eliminated earlier
+
+DidFP1
+  Flag: 1 if driver participated in FP1, 0 if missed
+
+DidFP2
+  Flag: 1 if driver participated in FP2, 0 if missed
+
+DidFP3
+  Flag: 1 if driver participated in FP3, 0 if missed
+
