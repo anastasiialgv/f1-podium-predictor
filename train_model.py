@@ -5,33 +5,62 @@ from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.metrics import mean_absolute_error
 import joblib
 
+# 1. Load Data
 df = pd.read_csv('f1_prediction_dataset_clean.csv')
 
-exclude_cols = ['Driver', 'Team', 'Year', 'Event', 'RacePosition']
+# 2. Define Features (Same as before)
+exclude_cols = ['Driver', 'Team', 'Year', 'Event', 'RacePosition', 'DriverNumber']
 feature_cols = [col for col in df.select_dtypes(include=[np.number]).columns 
                 if col not in exclude_cols]
 
-X = df[feature_cols]
-y = df['RacePosition']
+# 3. Handle Nulls (Same as before)
+# It is better to fill nulls based on the training set only to avoid leakage,
+# but for simplicity, we keep your current global fill logic here or you can move it after splitting.
+cols_to_fill = [c for c in feature_cols if c in df.columns]
+if len(cols_to_fill) > 0:
+    df[cols_to_fill] = df[cols_to_fill].fillna(df[cols_to_fill].median())
 
-if X.isna().any().any():
-    X = X.fillna(X.median())
+# ---------------------------------------------------------
+# NEW SPLITTING LOGIC START
+# ---------------------------------------------------------
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+# Get a list of all unique races (Year + Event)
+# We assume the CSV is sorted chronologically. If not, sort by Year first.
+unique_races = df[['Year', 'Event']].drop_duplicates().sort_values('Year')
 
+# Split the RACES, not the drivers. 
+# shuffle=False ensures we hold out the LAST 20% of races for testing.
+train_races, test_races = train_test_split(unique_races, test_size=0.2, shuffle=False)
+
+print(f"Total Races: {len(unique_races)}")
+print(f"Training on {len(train_races)} races.")
+print(f"Testing on {len(test_races)} races.")
+
+# Filter the original dataframe to create the datasets
+train_df = df.merge(train_races, on=['Year', 'Event'])
+test_df = df.merge(test_races, on=['Year', 'Event'])
+
+X_train = train_df[feature_cols]
+y_train = train_df['RacePosition']
+X_test = test_df[feature_cols]
+y_test = test_df['RacePosition']
+
+# ---------------------------------------------------------
+# NEW SPLITTING LOGIC END
+# ---------------------------------------------------------
+
+# 4. Train Model
 model = GradientBoostingRegressor(n_estimators=100, max_depth=5, random_state=42)
 model.fit(X_train, y_train)
 
+# 5. Evaluate
 y_pred = model.predict(X_test)
 mae = mean_absolute_error(y_test, y_pred)
 
-scores = cross_val_score(model, X, y, cv=5, scoring='neg_mean_absolute_error')
+print(f"\nModel Performance (MAE): {mae:.4f}")
+print(f"  - On average, the prediction is off by {mae:.1f} positions.")
 
-print(f"Features: {len(feature_cols)}")
-print(f"Training samples: {len(X_train)}")
-print(f"Test MAE: {mae:.2f} positions")
-print(f"CV MAE: {-scores.mean():.2f} (+/- {scores.std():.2f})")
-
+# Save the model and the feature columns used
 joblib.dump(model, 'f1_race_predictor.pkl')
 joblib.dump(feature_cols, 'feature_cols.pkl')
-print("Model saved")
+print("\nModel saved to f1_race_predictor.pkl")

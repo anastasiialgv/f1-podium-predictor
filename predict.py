@@ -35,10 +35,19 @@ def show_results(results, race_data):
         print(f"Winner correct: {'YES' if winner_correct else 'NO'}")
 
 def list_races(df):
+    # Group by Year/Event to get unique races
     races = df.groupby(['Year', 'Event']).size().reset_index(name='Drivers')
+    
+    # Calculate the split index (same logic as train_model.py: 80% train, 20% test)
+    # We use int() to round down, matching standard slice behavior
+    split_index = int(len(races) * 0.8)
+    
     print("\nAvailable races:")
     for i, row in races.iterrows():
-        print(f"  {i+1}. {row['Year']} - {row['Event']}")
+        # Determine if this race was likely in the Training or Test set
+        status = "[TRAIN]" if i < split_index else "[TEST]  <-- Real Prediction"
+        print(f"  {i+1}. {row['Year']} - {row['Event']} {status}")
+        
     return races
 
 
