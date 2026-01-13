@@ -219,10 +219,9 @@ if __name__ == "__main__":
     print(f"Nulls remaining: {df_clean.select_dtypes(include=[np.number]).isna().sum().sum()}")
     
     # Save cleaned data
-    output_dir = Path('datasets')
-    output_dir.mkdir(exist_ok=True)
-    output_path = output_dir / 'f1_prediction_dataset_clean.csv'
-    
+   
+    output_path = 'f1_prediction_dataset_clean.csv'
+     
     df_clean.to_csv(output_path, index=False)
     
     # Save column descriptions
