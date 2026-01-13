@@ -1,8 +1,9 @@
 """
 F1 Data Collector
 -----------------
-Collects raw session data from the FastF1 API for multiple seasons.
-Saves each year separately to allow incremental updates.
+Collects raw session data from the FastF1 API for a single season.
+Prompts user for which year to download.
+Saves to raw_data/separate_years/
 """
 
 import fastf1
@@ -11,8 +12,10 @@ import pandas as pd
 import warnings
 warnings.filterwarnings('ignore')
 
+SCRIPT_DIR = Path(__file__).parent
+
 # Setup cache to avoid re-downloading data
-cache_dir = Path('../cache')
+cache_dir = SCRIPT_DIR / '..' / 'cache'
 cache_dir.mkdir(exist_ok=True)
 fastf1.Cache.enable_cache(str(cache_dir))
 
@@ -165,22 +168,36 @@ def collect_year_data(year):
 
 
 if __name__ == "__main__":
-    years = [2023, 2024, 2025]
+    print("F1 Data Collector")
+    print("=" * 40)
     
-    print("Starting F1 data collection...")
-    print(f"Years: {years}")
+    # Ask user for year
+    while True:
+        user_input = input("\nEnter year to download (e.g., 2023, 2024, 2025): ").strip()
+        
+        try:
+            year = int(user_input)
+            if 2018 <= year <= 2030:
+                break
+            else:
+                print("Please enter a year between 2018 and 2030")
+        except ValueError:
+            print("Please enter a valid year")
     
-    output_dir = Path('raw_data/separate_years')
+    print(f"\nStarting data collection for {year}...")
+    
+    # Create output directory
+    output_dir = SCRIPT_DIR / 'raw_data' / 'separate_years'
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    for year in years:
-        df = collect_year_data(year)
-        
-        if len(df) > 0:
-            output_path = output_dir / f'f1_raw_session_data_{year}.csv'
-            df.to_csv(output_path, index=False)
-            print(f"\nSaved {year}: {len(df)} records to {output_path}")
-        else:
-            print(f"\nNo data collected for {year}")
+    # Collect data
+    df = collect_year_data(year)
+    
+    if len(df) > 0:
+        output_path = output_dir / f'f1_raw_session_data_{year}.csv'
+        df.to_csv(output_path, index=False)
+        print(f"\nSaved {year}: {len(df)} records to {output_path}")
+    else:
+        print(f"\nNo data collected for {year}")
     
     print("\nData collection complete!")

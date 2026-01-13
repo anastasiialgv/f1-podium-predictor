@@ -1,39 +1,44 @@
 """
 Combine Yearly Data
 -------------------
-Merges separate year CSV files into one combined dataset.
+Merges all year CSV files from raw_data/separate_years into one combined dataset.
 Run this after collecting data for multiple years.
 """
 
 import pandas as pd
 from pathlib import Path
 
+SCRIPT_DIR = Path(__file__).parent
+
 
 def combine_yearly_data():
     """Load all yearly files and combine into single CSV."""
-    years = [2023, 2024, 2025]
-    dfs = []
+    input_dir = SCRIPT_DIR / 'raw_data' / 'separate_years'
     
-    input_dir = Path('raw_data/separate_years')
+    # Find all year files automatically
+    year_files = sorted(input_dir.glob('f1_raw_session_data_*.csv'))
     
-    for year in years:
-        filepath = input_dir / f'f1_raw_session_data_{year}.csv'
-        
-        if filepath.exists():
-            df = pd.read_csv(filepath)
-            dfs.append(df)
-            print(f"Loaded {year}: {len(df)} records")
-        else:
-            print(f"No data for {year} (file not found)")
-    
-    if len(dfs) == 0:
-        print("\nNo data files found!")
+    if len(year_files) == 0:
+        print(f"No data files found in {input_dir}")
+        print("Run f1_data_collector.py first to download data.")
         return None
+    
+    print(f"Found {len(year_files)} year file(s):")
+    for f in year_files:
+        print(f"  {f.name}")
+    
+    # Load all files
+    dfs = []
+    for filepath in year_files:
+        df = pd.read_csv(filepath)
+        dfs.append(df)
+        print(f"Loaded {filepath.name}: {len(df)} records")
     
     # Concatenate all years
     combined = pd.concat(dfs, ignore_index=True)
     
-    output_path = Path('raw_data/f1_raw_session_data.csv')
+    # Save combined file
+    output_path = SCRIPT_DIR / 'raw_data' / 'f1_raw_session_data.csv'
     combined.to_csv(output_path, index=False)
     
     print(f"\nCombined: {len(combined)} total records")
