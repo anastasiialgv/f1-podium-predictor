@@ -14,8 +14,6 @@ cache/
 .vscode/
 .idea/
 
-# Data files (optional - remove if you want to track them)
-*.csv
 
 # Jupyter
 .ipynb_checkpoints/
