@@ -50,6 +50,13 @@ def list_races(df):
         
     return races
 
+def load_model_artifacts():
+    try:
+        model = joblib.load('f1_race_predictor.pkl')
+        feature_cols = joblib.load('feature_cols.pkl')
+        return model, feature_cols
+    except FileNotFoundError:
+        return None, None
 
 if __name__ == "__main__":
     df = pd.read_csv('datasets/f1_prediction_dataset_clean.csv')

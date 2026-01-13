@@ -9,6 +9,8 @@ Saves to raw_data/separate_years/
 import fastf1
 from pathlib import Path
 import pandas as pd
+import sys
+import argparse
 import warnings
 warnings.filterwarnings('ignore')
 
@@ -166,23 +168,24 @@ def collect_year_data(year):
     
     return pd.DataFrame(all_session_data)
 
-
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--year', type=int, help='Year to download')
+    args = parser.parse_args()
+
     print("F1 Data Collector")
     print("=" * 40)
     
-    # Ask user for year
-    while True:
-        user_input = input("\nEnter year to download (e.g., 2023, 2024, 2025): ").strip()
-        
-        try:
-            year = int(user_input)
-            if 2018 <= year <= 2030:
-                break
-            else:
-                print("Please enter a year between 2018 and 2030")
-        except ValueError:
-            print("Please enter a valid year")
+    if args.year:
+        year = args.year
+    else:
+        # Fallback to interactive mode if run manually
+        while True:
+            user_input = input("\nEnter year to download (e.g., 2023, 2024): ").strip()
+            try:
+                year = int(user_input)
+                if 2018 <= year <= 2030: break
+            except ValueError: pass
     
     print(f"\nStarting data collection for {year}...")
     
@@ -190,7 +193,6 @@ if __name__ == "__main__":
     output_dir = SCRIPT_DIR / 'raw_data' / 'separate_years'
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    # Collect data
     df = collect_year_data(year)
     
     if len(df) > 0:
@@ -199,5 +201,3 @@ if __name__ == "__main__":
         print(f"\nSaved {year}: {len(df)} records to {output_path}")
     else:
         print(f"\nNo data collected for {year}")
-    
-    print("\nData collection complete!")
